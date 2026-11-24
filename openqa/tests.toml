@@ -59,6 +59,7 @@ tests = [
     { path = "kdelinux/sddm/sddm_password_login.py", type = "openqa" },
     { path = "common/basic_test.py", type = "python" },
     { path = "common/network.py", type = "python", fatal = true },
+    { path = "kdelinux/system/flatpak_preinstaller.py", type = "python" },
     { path = "kdelinux/desktop/a11y.py", type = "selenium", user = "installed", instance = "a11y_installed" },
     { path = "kdelinux/system_settings/default_applications.py", type = "selenium", user = "installed" },
     { path = "kdelinux/desktop/panel.py", type = "selenium", user = "installed" },
