@@ -30,6 +30,7 @@ enable systemd-zram-setup@zram0.service
 enable thermald.service
 enable tuned-ppd.service
 enable tuned.service
+enable ufw.service
 
 # VM integration services
 # But not qemu-guest-agent.service; it gets activated automatically when needed
