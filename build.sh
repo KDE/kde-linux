@@ -230,9 +230,6 @@ fi
 # In case the owner is root
 chown -R user:user mkosi.output
 
-# Create a torrent for the image
-./torrent-create.rb "$VERSION" "$OUTPUT" "$ISO"
-
 go install -v github.com/folbricht/desync/cmd/desync@latest
 ~/go/bin/desync make --print-stats --chunk-size 1024:2048:4096 "$ROOTFS_CAIBX" "$ROOTFS_EROFS"
 # Be very careful with this file. It is here for backwards compat. It must not appear in SHA256SUMS.
@@ -246,6 +243,6 @@ zstd --threads=0 --rm "${OUTPUT}"_root-x86-64.tar
 
 # TODO before accepting new uploads perform sanity checks on the artifacts (e.g. the tar being well formed)
 
-# efi images and torrents are 700, make them readable so the server can serve them
-chmod go+r "$OUTPUT".* ./mkosi.output/*.efi ./mkosi.output/*.torrent
+# efi images are 700, make them readable so the server can serve them
+chmod go+r "$OUTPUT".* ./mkosi.output/*.efi
 ls -lah

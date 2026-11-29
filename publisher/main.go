@@ -104,7 +104,7 @@ func publish(client *minio.Client, srcBucket string, srcPath string, destBucket 
 
 // artifactSuffixes are the build artifacts we download so they can be pushed to
 // files.kde.org and the chunk store. sha256sums are regenerated at publish time, so they're excluded here
-var artifactSuffixes = []string{".iso", ".torrent", ".efi", ".tar.zst", ".erofs", ".caibx"}
+var artifactSuffixes = []string{".iso", ".efi", ".tar.zst", ".erofs", ".caibx"}
 
 func isArtifact(key string) bool {
 	for _, suffix := range artifactSuffixes {
