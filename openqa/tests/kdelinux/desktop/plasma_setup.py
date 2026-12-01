@@ -62,6 +62,36 @@ class PlasmaSetupTests(unittest.TestCase):
         setup_button.click()
 
         # Language page
+        # Check gettext translations in the original first-boot process. The
+        # heading uses translated metadata and does not catch this regression.
+        self.wait.until(
+            ec.visibility_of_element_located((AppiumBy.NAME, "Language"))
+        )
+        self.wait.until(
+            ec.element_to_be_clickable(
+                (AppiumBy.XPATH, '//radio_button[@name="Deutsch (Deutschland)"]')
+            )
+        ).click()
+        self.wait.until(
+            ec.visibility_of_element_located(
+                (AppiumBy.NAME, "Bitte wählen Sie Ihre bevorzugte Sprache aus.") # codespell:ignore sie
+            ),
+            message="The language page body did not switch to German on first boot",
+        )
+        self.wait.until(
+            ec.element_to_be_clickable((AppiumBy.NAME, "Weiter")) # Next button in German
+        )
+
+        self.wait.until(
+            ec.element_to_be_clickable(
+                (AppiumBy.XPATH, '//radio_button[contains(@name, "English") and contains(@name, "United States")]')
+            )
+        ).click()
+        self.wait.until(
+            ec.visibility_of_element_located(
+                (AppiumBy.NAME, "Please select your preferred language.")
+            )
+        )
         self._next_page("Language", "Keyboard Layout")
 
         # Keyboard layout page
