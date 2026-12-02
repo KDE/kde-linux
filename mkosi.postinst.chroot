@@ -193,16 +193,3 @@ rm -rf \
     /usr/lib/modules/*/kernel/crypto/algif_skcipher.ko.zst \
     /usr/lib/modules/*/kernel/net/rxrpc/rxrpc.ko.zst \
     /usr/lib/modules/*/kernel/fs/afs/kafs.ko.zst
-
-systemd-sysusers
-for f in /etc/fdsdk/initial_scripts/*; do
-    $f /
-done
-
-# Safety nets to prevent excessive breakage. This must be after initial_scripts so caps have been sorted out!
-## the shim is unprivileged, run0 enforces the boundary
-[ -x /usr/bin/run0-sudo-shim ] || exit 1
-[ ! -u /usr/bin/run0-sudo-shim ] || exit 1
-[ -e /usr/bin/run0 ] || exit 1
-## newuidmap should have a capability set
-[ "$(getcap /usr/bin/newuidmap)" != "" ] || exit 1
