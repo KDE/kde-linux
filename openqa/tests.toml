@@ -75,6 +75,7 @@ tests = [
     { path = "kdelinux/app/package_compatibility_helper.py", type = "selenium", user = "installed" },
     { path = "kdelinux/app/discover_install.py", type = "selenium", user = "installed", timeout = 800 },
     { path = "kdelinux/system/polkit_rules.py", type = "python" },
+    { path = "kdelinux/system/partition_discovery.py", type = "python" },
     { path = "kdelinux/system/system_development.py", type = "selenium", user = "installed", timeout = 400 },
     { path = "kdelinux/system/snapper.py", type = "python", timeout = 300 },
     { path = "kdelinux/system/logout.py", type = "selenium", user = "installed" },

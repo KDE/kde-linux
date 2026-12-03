@@ -59,7 +59,11 @@ ukify build \
 # "nowatchdog" turns off all watchdog functionality.
 
 # amdgpu.dcdebugmask=0x10 works around https://gitlab.freedesktop.org/drm/amd/-/issues/4831
+
+# "systemd.image_policy" makes gpt-auto ignore everything but root and the ESP; other partitions on
+# the disk belong to other OSes. https://invent.kde.org/kde-linux/kde-linux/-/work_items/612
 echo "rw rootflags=subvol=@system,compress=zstd:-4,lazytime \
+  systemd.image_policy=root=encrypted+unprotected+absent:esp=unprotected+absent:=ignore \
   lsm=landlock,lockdown,yama,integrity,bpf \
   zswap.enabled=0 \
   preempt=full threadirqs \

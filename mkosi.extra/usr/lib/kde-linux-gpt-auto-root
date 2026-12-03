@@ -1,0 +1,52 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# SPDX-FileCopyrightText: 2026 Hadi Chokr <hadichokr@icloud.com>
+
+# udev picks the root partition with the "newest" GPT label, so another OS's
+# root labelled e.g. "root" or "fedora" beats ours. Prefer partitions our
+# installer created, if any. POSIX sh, runs in the initrd.
+
+current="${ID_PART_GPT_AUTO_ROOT_UUID:-}"
+sysfs="/sys/class/block/${1##*/}"
+[ -n "$current" ] && [ -d "$sysfs" ] || exit 0
+
+probe() {
+    type="" uuid="" name="" flags=""
+    props="$(blkid --probe --output udev "$1" 2>/dev/null)" || return 1
+    while IFS= read -r line; do
+        case "$line" in
+            ID_PART_ENTRY_TYPE=*) type="$(echo "${line#*=}" | tr '[:upper:]' '[:lower:]')" ;;
+            ID_PART_ENTRY_UUID=*) uuid="$(echo "${line#*=}" | tr '[:upper:]' '[:lower:]')" ;;
+            ID_PART_ENTRY_NAME=*) name="${line#*=}" ;;
+            ID_PART_ENTRY_FLAGS=*) flags="$(echo "${line#*=}" | tr '[:upper:]' '[:lower:]')" ;;
+        esac
+    done <<EOF
+$props
+EOF
+}
+
+partitions() {
+    for marker in "$sysfs"/*/partition; do
+        [ -e "$marker" ] && echo "/dev/$(basename "${marker%/partition}")"
+    done
+}
+
+# Systemd only picks the native root type, whatever the architecture.
+root_type=""
+for node in $(partitions); do
+    probe "$node" && [ "$uuid" = "$current" ] && root_type="$type" && break
+done
+[ -n "$root_type" ] || exit 0
+
+for node in $(partitions); do
+    probe "$node" || continue
+    [ "$type" = "$root_type" ] || continue
+    case "$name" in KDELinux*|KDEOS*) ;; *) continue ;; esac
+    # GPT flag 63, no-auto
+    hex="${flags#0x}"
+    [ "${#hex}" -eq 16 ] && case "$hex" in [89a-f]*) continue ;; esac
+    [ "$uuid" = "$current" ] && exit 0
+    echo "kde-linux-gpt-auto-root: using $uuid instead of $current" > /dev/kmsg 2>/dev/null
+    echo "ID_PART_GPT_AUTO_ROOT_UUID=$uuid"
+    exit 0
+done

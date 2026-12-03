@@ -6,6 +6,7 @@ build() {
     map add_binary \
         /usr/lib/systemd/systemd-volatile-root \
         /usr/lib/rootfs-transition \
+        /usr/lib/kde-linux-gpt-auto-root \
         /usr/lib/btrfs-migrator \
         /usr/lib/systemd/system-generators/00-kde-linux-os-release \
         /usr/lib/systemd/system-generators/kde-linux-live-generator \
@@ -35,4 +36,8 @@ build() {
         60-cdrom_id.rules \
         90-image-dissect.rules \
         99-systemd.rules
+
+    # Prefer our own root partition over other OSes' on the same disk
+    add_file /usr/lib/initcpio/udev/61-kde-linux-gpt-auto-root.rules \
+        /usr/lib/udev/rules.d/61-kde-linux-gpt-auto-root.rules
 }
