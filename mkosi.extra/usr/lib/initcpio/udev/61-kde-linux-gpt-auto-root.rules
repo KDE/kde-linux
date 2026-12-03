@@ -1,0 +1,13 @@
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# SPDX-FileCopyrightText: 2026 Hadi Chokr <hadichokr@icloud.com>
+
+# Initrd only. Partitions inherit ID_PART_GPT_AUTO_ROOT_UUID from the disk.
+
+ACTION=="remove", GOTO="kde_linux_gpt_auto_root_end"
+SUBSYSTEM!="block", GOTO="kde_linux_gpt_auto_root_end"
+ENV{DEVTYPE}!="disk", GOTO="kde_linux_gpt_auto_root_end"
+ENV{ID_PART_GPT_AUTO_ROOT_DISK}!="1", GOTO="kde_linux_gpt_auto_root_end"
+
+IMPORT{program}="/usr/lib/kde-linux-gpt-auto-root $devnode"
+
+LABEL="kde_linux_gpt_auto_root_end"
