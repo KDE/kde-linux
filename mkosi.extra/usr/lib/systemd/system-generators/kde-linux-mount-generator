@@ -178,8 +178,9 @@ ln -s ../var-lib-extensions-debug.mount "$normal_dir/systemd-sysext.service.want
 # /boot
 #
 
-# gpt-auto only mounts the first ESP on the root disk, and only if we booted from it. Mount the one we booted from.
-# Our units take precedence over gpt-auto's. Without the EFI variable gpt-auto handles /boot as before.
+# A usable XBOOTLDR next to the ESP is left to gpt-auto (/boot, ESP at /efi). Usable means the firmware can read it,
+# i.e. same file system as the ESP; another OS's ext4 /boot is not. Otherwise mount the ESP we booted from at /boot,
+# not just the first one on the disk. Our units take precedence over gpt-auto's.
 loader_var=/sys/firmware/efi/efivars/LoaderDevicePartUUID-4a67b082-0a4c-41cf-b6c7-440b29bb8c4f
 esp_uuid=""
 if [ -r "$loader_var" ]; then
@@ -190,7 +191,40 @@ case "$esp_uuid" in
     *[!0-9a-f-]*) esp_uuid="" ;;
 esac
 
-if [ "${#esp_uuid}" -eq 36 ] &&
+# udev has not run yet, probe directly
+part_prop() {
+    blkid --probe --output udev "$1" 2>/dev/null | sed -n "s/^$2=//p" | tr '[:upper:]' '[:lower:]'
+}
+
+esp_fs=""
+esp_disk=""
+if [ "${#esp_uuid}" -eq 36 ]; then
+    for marker in /sys/class/block/*/partition; do
+        part=$(dirname "$marker")
+        [ "$(part_prop "/dev/${part##*/}" ID_PART_ENTRY_UUID)" = "$esp_uuid" ] || continue
+        esp_fs=$(part_prop "/dev/${part##*/}" ID_FS_TYPE)
+        esp_disk=$(dirname "$(readlink -f "$part")")
+        break
+    done
+fi
+
+xbootldr=""
+xbootldr_fs=""
+if [ -n "$esp_disk" ]; then
+    for marker in "$esp_disk"/*/partition; do
+        node="/dev/$(basename "$(dirname "$marker")")"
+        [ "$(part_prop "$node" ID_PART_ENTRY_TYPE)" = bc13c2ff-59e6-4262-a352-b275fd6f7172 ] || continue
+        # GPT flag 63, no-auto
+        flags=$(part_prop "$node" ID_PART_ENTRY_FLAGS)
+        hex="${flags#0x}"
+        [ "${#hex}" -eq 16 ] && case "$hex" in [89a-f]*) continue ;; esac
+        xbootldr="$node"
+        xbootldr_fs=$(part_prop "$node" ID_FS_TYPE)
+        break
+    done
+fi
+
+if [ -n "$esp_fs" ] && { [ -z "$xbootldr" ] || [ "$xbootldr_fs" != "$esp_fs" ]; } &&
    ! awk '$1 !~ /^#/ && $2 ~ "^/(boot|efi)(/|$)" { found = 1 } END { exit !found }' /etc/fstab 2>/dev/null &&
    ! mountpoint --quiet /boot; then
     esp_what="/dev/disk/by-partuuid/$esp_uuid"
@@ -222,4 +256,10 @@ EOF
 
     mkdir "$normal_dir/local-fs.target.wants/" || true
     ln -s ../boot.automount "$normal_dir/local-fs.target.wants/boot.automount"
+
+    if [ -n "$xbootldr" ]; then
+        echo "Ignoring XBOOTLDR $xbootldr: ${xbootldr_fs:-no} file system, ESP is $esp_fs"
+        ln -s /dev/null "$normal_dir/efi.automount"
+        ln -s /dev/null "$normal_dir/efi.mount"
+    fi
 fi
