@@ -4,9 +4,6 @@
 name = "KDE Linux"
 distri = "KDE-Linux"
 
-[artifact.installation]
-variables = ["FDE_INSTALL"]
-
 [suites.install-system]
 action = "install"
 tests = [
@@ -29,7 +26,6 @@ tests = [
     { path = "kdelinux/system/collect_logs.py", type = "selenium", override = "kdelinux/system/collect_logs.openqa.py" },
     { path = "common/shutdown.py", type = "openqa" },
 ]
-artifact = "installation"
 
 [suites.upgrade-system]
 action = "upgrade"
@@ -92,9 +88,28 @@ tests = [
 [flows.install]
 suites = ["install-system", "sanity-test"]
 variables = ["FDE_INSTALL"]
-artifact_push = "installation"
+# Capture an artifact based on the suite's state, publishing it after the entire flow passes.
+artifact.push = ["install-system"]
 
 [flows.upgrade]
 suites = ["install-system", "upgrade-system", "sanity-test"]
 variables = ["FDE_INSTALL"]
-artifact_pull = "installation"
+# Pull an artifact captured from a specific suite.
+artifact.pull = ["install-system"]
+# "latest" - lates published build.
+# "previous" - latest published artifact of an older build version than the build under test.
+# An explicit build version can be provided and pinned.
+artifact.version = "previous"
+
+# Harness for downstream unit testing of apps.
+[unit.harness]
+pre = [
+    { path = "common/bootup.py", type = "openqa" },
+    { path = "kdelinux/sddm/sddm_password_login.py", type = "openqa" },
+    { path = "common/basic_test.py", type = "python", fatal = true },
+    { path = "common/network.py", type = "python", fatal = true },
+]
+post = [
+    { path = "kdelinux/system/collect_logs.py", type = "selenium", override = "kdelinux/system/collect_logs.openqa.py", always_run = true },
+    { path = "common/shutdown.py", type = "openqa", always_run = true },
+]
