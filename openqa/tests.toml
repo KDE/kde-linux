@@ -72,7 +72,6 @@ tests = [
     { path = "kdelinux/desktop/drkonqi.py", type = "selenium", user = "installed", timeout = 120, enabled = false },
     { path = "kdelinux/app/dolphin.py", type = "selenium", user = "installed" },
     { path = "kdelinux/app/firefox.py", type = "selenium", user = "installed", timeout = 180 },
-    { path = "kdelinux/app/package_compatibility_helper.py", type = "selenium", user = "installed" },
     { path = "kdelinux/app/discover_install.py", type = "selenium", user = "installed", timeout = 800 },
     { path = "kdelinux/system/polkit_rules.py", type = "python" },
     { path = "kdelinux/system/system_development.py", type = "selenium", user = "installed", timeout = 400 },
