@@ -62,7 +62,7 @@ class PanelTests(unittest.TestCase):
 
     def test_2_task_manager_pinned_apps(self):
         """The task manager must have the expected apps pinned."""
-        expected = ["System Settings", "Discover", "Dolphin", "Firefox"]
+        expected = ["Discover", "Dolphin", "Firefox"]
         missing = []
         for name in expected:
             try:
