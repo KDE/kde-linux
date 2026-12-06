@@ -81,7 +81,7 @@ if [ -z "$BUILD_REPO" ]; then
 fi
 echo "Server = ${BUILD_REPO}/\$repo/os/\$arch" > mkosi.sandbox/etc/pacman.d/mirrorlist
 # ... and make sure our cache is up to date. Second --refresh forces a refresh.
-pacman --sync --refresh --refresh --noconfirm
+sudo pacman --sync --refresh --refresh --noconfirm
 
 # Make sure permissions are sound
 ./permission-fix.sh
@@ -127,7 +127,14 @@ mkdir -p mkosi.conf.d
     done < packages.txt
 } > mkosi.conf.d/40-kde-packages.conf
 
-mkosi \
+# Keep Mkosi's ownership changes visible to the rootfs image builder.
+image_namespace=()
+if (( EUID != 0 )); then
+    image_namespace=(unshare --map-auto --map-root-user --)
+fi
+
+"${image_namespace[@]}" mkosi \
+    --package-cache-directory="$PWD/kde-linux.cache/mkosi-packages" \
     --environment="CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-unknownSHA}" \
     --environment="CI_COMMIT_SHA=${CI_COMMIT_SHA:-unknownSHA}" \
     --environment="CI_PIPELINE_URL=${CI_PIPELINE_URL:-https://invent.kde.org}" \
@@ -136,6 +143,7 @@ mkosi \
     --extra-tree="$PWD/install.tar.zst" --extra-tree="$PWD/mkosi.extra" \
     "$@"
 
+chmod u+w "$OUTPUT" # mkosi tries to be nice by making it read-only
 # NOTE: /efi must be empty so auto mounting can happen. As such we put our templates in a different directory
 rm -rfv "${OUTPUT}/efi"
 [ -d "${OUTPUT}/efi" ] || mkdir --mode 0700 "${OUTPUT}/efi"
@@ -166,17 +174,8 @@ cd kde-linux.cache
 # Create a 280M large FAT32 filesystem inside of esp.raw.
 fallocate -l 280M esp.raw
 mkfs.fat -F 32 esp.raw
-
-# Mount it to esp.raw.mnt.
-mkdir -p esp.raw.mnt
-mount esp.raw esp.raw.mnt
-
-# Copy everything from /usr/share/factory/boot into esp.raw.mnt.
-# At this point only LIVE_EFI is in factory/boot/EFI/Linux/ so the installed UKI (+3) is not there yet.
-cp --archive --recursive "${OUTPUT}/usr/share/factory/boot/." esp.raw.mnt
-
-# We're done, unmount esp.raw.mnt.
-umount esp.raw.mnt
+# We use mcopy so we don't have to mount the image (which would require sudo) and have less code
+mcopy -i esp.raw -s "${OUTPUT}/usr/share/factory/boot/"* ::/
 
 cd .. # and back to root
 
@@ -200,7 +199,7 @@ mv "$OUTPUT/live" live-root
 time mkfs.erofs -zzstd -C 65536 --chunksize 65536 \
     kde-linux.cache/live.raw live-root > erofs-live.log 2>&1
 
-time mkfs.erofs -zzstd -C 65536 --chunksize 65536 "-T$EPOCH" --ignore-mtime \
+time "${image_namespace[@]}" mkfs.erofs -zzstd -C 65536 --chunksize 65536 "-T$EPOCH" --ignore-mtime \
     "$ROOTFS_EROFS" "$OUTPUT" > erofs.log 2>&1
 cp --reflink=auto "$ROOTFS_EROFS" kde-linux.cache/root.raw
 
@@ -226,9 +225,6 @@ if [ $((iso_size % 2048)) -ne 0 ]; then
     truncate --size=$(( (iso_size + 2047) / 2048 * 2048 )) "$ISO"
     sfdisk --relocate gpt-bak-std "$ISO"
 fi
-
-# In case the owner is root
-chown -R user:user mkosi.output
 
 go install -v github.com/folbricht/desync/cmd/desync@latest
 ~/go/bin/desync make --print-stats --chunk-size 1024:2048:4096 "$ROOTFS_CAIBX" "$ROOTFS_EROFS"
