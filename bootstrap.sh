@@ -48,7 +48,6 @@ echo "Server = ${BUILD_REPO}/\$repo/os/\$arch" > /etc/pacman.d/mirrorlist
 # Update the system and install packages we'll need for building KDE Linux.
 #  --refresh twice to force a refresh
 pacman --sync --refresh --refresh --noconfirm --sysupgrade \
-    mkosi \
     arch-install-scripts \
     base-devel \
     btrfs-progs \
@@ -61,7 +60,11 @@ pacman --sync --refresh --refresh --noconfirm --sysupgrade \
     flatpak \
     git \
     go \
+    lzip \
+    mkosi \
+    mtools \
     openssh \
+    python-pip \
     qemu-base \
     qemu-img \
     rsync \
@@ -70,8 +73,6 @@ pacman --sync --refresh --refresh --noconfirm --sysupgrade \
     transmission-cli \
     tree \
     ukify \
-    wget \
-    lzip \
-    python-pip
+    wget
 
 pip install --break-system-packages 'BuildStream>=2.7' buildstream-plugins dulwich tomlkit

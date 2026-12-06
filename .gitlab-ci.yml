@@ -44,6 +44,8 @@ imaging:
       aud: https://tokens.kde.org
   variables: &variables
     RUNNER_AFTER_SCRIPT_TIMEOUT: 1h
+  before_script:
+    - sudo pacman --sync --refresh --noconfirm mtools # Install here until image rebuild
   script:
     - if [ "$IMAGING_MODE" = stage ]; then curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash; fi
     - ./build.sh --force --debug
