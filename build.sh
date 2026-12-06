@@ -17,6 +17,51 @@ if [ -z "${CI:-}" ] && [ -d .git/hooks ] && [ ! -e .git/hooks/pre-commit ] && [ 
   ln --symbolic --relative .gitlab-ci/scripts/pre-commit-tool .git/hooks/pre-commit
 fi
 
+S3_BASE_URL="https://kde-linux-packages.s3.kde.org"
+# Output the contents of the resource located at $1 (relative to $S3_BASE_URL), making use of
+# etag-based local caching when not on CI. Output to file at $2, or to stdout if $2 is not provided.
+s3_get () {
+    [ -n "${1:-}" ] || exit 1
+    if [ -n "${CI:-}" ]; then
+        # On CI, don't cache, always download
+        if [ -n "${2:-}" ]; then
+            curl --fail "${S3_BASE_URL}/$1" --output "$2"
+        else
+            curl --fail "${S3_BASE_URL}/$1" 
+        fi
+    else
+        local cache_dir="kde-linux.cache/s3/$1"
+        mkdir -p "${cache_dir}"
+
+        # Clean up previous aborted downloads
+        rm -f "${cache_dir}"/*.pending
+        # Clean up orphaned etags
+        [ -f "${cache_dir}/data" ] || rm -f "${cache_dir}/etag"
+
+        # Download the latest version to "$cache_dir/data.pending" unless its etag matches what we have cached
+        curl --fail \
+            --etag-compare "${cache_dir}/etag" \
+            --etag-save "${cache_dir}/etag.pending" \
+            --output "${cache_dir}/data.pending" \
+            "${S3_BASE_URL}/$1"
+        # If we downloaded something then move it out of pending status
+        if [[ -f "${cache_dir}/data.pending" ]]; then
+            mv -f "${cache_dir}/data.pending" "${cache_dir}/data"
+            mv -f "${cache_dir}/etag.pending" "${cache_dir}/etag"
+            >&2 echo "Cache miss for $1"
+        else
+            rm -f "${cache_dir}/etag.pending"
+            >&2 echo "Cache hit for $1"
+        fi
+        # Send the newly or previously downloaded data to $2 or stdout
+        if [ -n "${2:-}" ]; then
+            cp "${cache_dir}/data" "$2"
+        else
+            cat "${cache_dir}/data"
+        fi
+    fi
+}
+
 # Creates a sysext containing the KDE debug symbols, downloaded from the packages pipeline.
 make_debug_archive () {
   # Create an empty directory at /var/tmp/debugroot to extract the debug symbols into before compressing.
@@ -24,7 +69,7 @@ make_debug_archive () {
   mkdir --parents /var/tmp/debugroot
 
   # Download and extract debug symbols produced by the packages pipeline.
-  curl --fail "https://kde-linux-packages.s3.kde.org/$KDE_LINUX_EDITION/artifacts/debug.tar.zst" \
+  s3_get "$KDE_LINUX_EDITION/artifacts/debug.tar.zst" \
     | zstd --decompress | tar --extract --directory=/var/tmp/debugroot
 
   # systemd-sysext uses the os-release in extension-release.d to verify the sysext matches the base OS,
@@ -112,12 +157,10 @@ cargo install --root "$PWD/mkosi.extra/usr/" --git https://invent.kde.org/kde-li
 
 # Extract the KDE packages pipeline output into mkosi.extra so kde-builder built files
 # are baked directly into the image instead of going through the package repo.
-curl --fail "https://kde-linux-packages.s3.kde.org/$KDE_LINUX_EDITION/artifacts/install.tar.zst" \
-    -o install.tar.zst
+s3_get "$KDE_LINUX_EDITION/artifacts/install.tar.zst" install.tar.zst
 
 # Generate a mkosi dropin with the packages from the packages pipeline
-curl --fail "https://kde-linux-packages.s3.kde.org/$KDE_LINUX_EDITION/artifacts/packages.txt" \
-    -o packages.txt
+s3_get "$KDE_LINUX_EDITION/artifacts/packages.txt" packages.txt
 
 mkdir -p mkosi.conf.d
 {
