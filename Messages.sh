@@ -1,4 +1,4 @@
-#! /usr/bin/env bash
+#!/usr/bin/env bash
 # SPDX-FileCopyrightText: None
 # SPDX-License-Identifier: CC0-1.0
 # shellcheck disable=SC2154
