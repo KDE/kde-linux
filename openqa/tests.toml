@@ -88,7 +88,42 @@ tests = [
 [flows.install]
 suites = ["install-system", "sanity-test"]
 variables = ["FDE_INSTALL"]
+# Capture an artifact from the install-system suite, publishing it after the entire flow passes.
+artifact.push = ["install-system"]
 
 [flows.upgrade]
 suites = ["install-system", "upgrade-system", "sanity-test"]
 variables = ["FDE_INSTALL"]
+# Then pull the above install-system artifact that was pushed, rather than installing again.
+artifact.pull = "install-system"
+# "latest" - latest published build.
+# "previous" - latest published artifact of an older build version than the build under test.
+# An explicit build version can be provided and pinned.
+artifact.version = "previous"
+
+[flows.rolling-upgrade]
+suites = ["install-system", "upgrade-system", "sanity-test"]
+variables = ["FDE_INSTALL", "HDDSIZEGB"]
+defaults = { "HDDSIZEGB" = "60" }
+# Pull in the previous rolling-system artifact - if one does not exist yet, install the system.
+artifact.pull = { name = "rolling-system", replaces = "install-system" }
+artifact.version = "previous"
+# Capture before sanity tests modify the disk then publish only if they pass.
+artifact.push = [{ name = "rolling-system", after = "upgrade-system" }]
+# Only keep one artifact as we're continually rolling it forward.
+artifact.keep = 1
+
+# Harness for downstream unit testing of apps.
+[unit.harness]
+artifact.pull = "install-system"
+artifact.version = "latest"
+pre = [
+    { path = "common/bootup.py", type = "openqa" },
+    { path = "kdelinux/sddm/sddm_password_login.py", type = "openqa" },
+    { path = "common/basic_test.py", type = "python", fatal = true },
+    { path = "common/network.py", type = "python", fatal = true },
+]
+post = [
+    { path = "kdelinux/system/collect_logs.py", type = "selenium", override = "kdelinux/system/collect_logs.openqa.py", always_run = true },
+    { path = "common/shutdown.py", type = "openqa", always_run = true },
+]
