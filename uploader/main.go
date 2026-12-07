@@ -149,7 +149,7 @@ func upload(client *s3.Client, bucket string, objectNamePrefix string) {
 }
 
 func main() {
-	remote := flag.String("remote", "", "remote url to upload to, e.g. s3+https://s3.kde.org/kde-linux-images/sysupdate/v2/store")
+	remote := flag.String("remote", "", "remote url to upload to, e.g. s3+https://s3.kde.org/kde-linux-images/sysupdate/v3/store")
 	flag.Parse()
 
 	remoteURI, err := url.Parse(*remote)

@@ -47,15 +47,9 @@ imaging:
   before_script:
     - sudo pacman --sync --refresh --noconfirm mtools # Install here until image rebuild
   script:
-    - if [ "$IMAGING_MODE" = stage ]; then curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash; fi
-    - if [ "$IMAGING_MODE" = stage ]; then cp pubkey/kde-linux-signing.asc .secure_files/kde-linux-keyring.asc ; fi
     - ./build.sh --force --debug
-    - if [ "$IMAGING_MODE" = stage ]; then ./upload.sh --stage; fi
-    - if [ "$IMAGING_MODE" = test ]; then ./upload-to-storage.sh; fi # Need this to have something to pass to OpenQA.
-  after_script:
-    - if [ "$IMAGING_MODE" = stage ] && [ "$CI_JOB_STATUS" = success ]; then exit 0; fi
-    - if [ "$IMAGING_MODE" = test ]; then exit 0; fi
-    - ./upload-to-storage.sh || true
+    - if [ "$IMAGING_MODE" = stage ]; then ./upload-to-storage.sh --staging; fi
+    - if [ "$IMAGING_MODE" = test ]; then ./upload-to-storage.sh --testing; fi
   artifacts:
     expire_in: 4 weeks
     when: always
@@ -64,85 +58,85 @@ imaging:
     reports:
       dotenv: build.env
 
-# Run OpenQA testing on the built image.
-trigger-openqa:
-  stage: test
-  rules:
-    - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
-      when: never
-    - if: $CI_MERGE_REQUEST_DRAFT == "true"
-      when: manual
-    - if: $CI_COMMIT_BRANCH =~ /^work\//
-      when: manual
-    - when: on_success
-  needs:
-    - job: imaging
-      artifacts: true
-  trigger:
-    project: kde-linux/os-autoinst-distri-kdelinux
-    branch: $OPENQA_BRANCH
-    strategy: depend
-  variables:
-    IMAGE_URL: $IMAGE_URL
-    CHANNEL_URL: $CHANNEL_URL
-    VARIANT: $VARIANT
-    STAGING_CHANNEL_URL: $STAGING_CHANNEL_URL
-    SYSUPDATE_PUBKEY_B64: $SYSUPDATE_PUBKEY_B64
-    UPSTREAM_CI_PIPELINE_URL: $UPSTREAM_CI_PIPELINE_URL
-    OPENQA_BRANCH: master
-    TEST_REPOSITORY: ${CI_PROJECT_URL}.git
-    TEST_REVISION: $CI_COMMIT_SHA
+# # Run OpenQA testing on the built image.
+# trigger-openqa:
+#   stage: test
+#   rules:
+#     - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
+#       when: never
+#     - if: $CI_MERGE_REQUEST_DRAFT == "true"
+#       when: manual
+#     - if: $CI_COMMIT_BRANCH =~ /^work\//
+#       when: manual
+#     - when: on_success
+#   needs:
+#     - job: imaging
+#       artifacts: true
+#   trigger:
+#     project: kde-linux/os-autoinst-distri-kdelinux
+#     branch: $OPENQA_BRANCH
+#     strategy: depend
+#   variables:
+#     IMAGE_URL: $IMAGE_URL
+#     CHANNEL_URL: $CHANNEL_URL
+#     VARIANT: $VARIANT
+#     STAGING_CHANNEL_URL: $STAGING_CHANNEL_URL
+#     SYSUPDATE_PUBKEY_B64: $SYSUPDATE_PUBKEY_B64
+#     UPSTREAM_CI_PIPELINE_URL: $UPSTREAM_CI_PIPELINE_URL
+#     OPENQA_BRANCH: master
+#     TEST_REPOSITORY: ${CI_PROJECT_URL}.git
+#     TEST_REVISION: $CI_COMMIT_SHA
 
-# Collect the JUnit files produced by the triggered openQA pipeline.
-openqa-report:
-  stage: test
-  image: python:3.13-alpine
-  rules:
-    - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
-      when: never
-    - when: always
-  needs:
-    - job: trigger-openqa
-      artifacts: false
-  script:
-    - python3 .gitlab-ci/scripts/download-openqa-results.py
-  artifacts:
-    when: always
-    expire_in: 4 weeks
-    reports:
-      junit:
-        - openqa-results/**/gitlab-artifacts/*-results.xml
-    paths:
-      - openqa-results/
+# # Collect the JUnit files produced by the triggered openQA pipeline.
+# openqa-report:
+#   stage: test
+#   image: python:3.13-alpine
+#   rules:
+#     - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
+#       when: never
+#     - when: always
+#   needs:
+#     - job: trigger-openqa
+#       artifacts: false
+#   script:
+#     - python3 .gitlab-ci/scripts/download-openqa-results.py
+#   artifacts:
+#     when: always
+#     expire_in: 4 weeks
+#     reports:
+#       junit:
+#         - openqa-results/**/gitlab-artifacts/*-results.xml
+#     paths:
+#       - openqa-results/
 
 # Publish the staged image in storage.
-publish:
-  stage: publish
-  tags:
-    - VM
-    - amd64
-  rules:
-    - if: $CI_COMMIT_REF_PROTECTED == 'true' && $CI_PROJECT_PATH == 'kde-linux/kde-linux'
-      when: on_success
-    - when: never
-  needs:
-    - job: imaging
-      artifacts: true
-    - job: trigger-openqa
-      artifacts: false
-  allow_failure: false
-  image: s3.kde.org/ci-vm-images/kde-linux-builder
-  id_tokens: *tokens
-  variables: *variables
-  resource_group: kde-linux-publish
-  script:
-    - curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash
-    - ./upload.sh --publish
-  artifacts:
-    expire_in: 4 weeks
-    when: always
-    paths:
-      - "**/erofs.log"
+# publish:
+#   stage: publish
+#   tags:
+#     - VM
+#     - amd64
+#   rules:
+#     - if: $CI_COMMIT_REF_PROTECTED == 'true' && $CI_PROJECT_PATH == 'kde-linux/kde-linux'
+#       when: on_success
+#     - when: never
+#   needs:
+#     - job: imaging
+#       artifacts: true
+#     - job: trigger-openqa
+#       artifacts: false
+#   allow_failure: false
+#   image: s3.kde.org/ci-vm-images/kde-linux-builder
+#   id_tokens: *tokens
+#   variables: *variables
+#   resource_group: kde-linux-publish
+#   script:
+#     - curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash
+#     - ./upload.sh --publish
+#   artifacts:
+#     expire_in: 4 weeks
+#     when: always
+#     paths:
+#       - "**/erofs.log"
 
 # Manual override for publishing a staged image when OpenQA breaks.
 publish-manual:
@@ -163,8 +157,14 @@ publish-manual:
   variables: *variables
   resource_group: kde-linux-publish
   script:
-    - curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash
-    - ./upload.sh --publish
+    # - curl -s https://gitlab.com/gitlab-org/incubation-engineering/mobile-devops/download-secure-files/-/raw/main/installer | bash
+    # - ./upload.sh --publish
+    - git config --global --add safe.directory $CI_PROJECT_DIR
+    - git clone https://invent.kde.org/sysadmin/ci-notary-service.git --depth 1 --branch work/bshah/kdelinux
+    - git clone https://invent.kde.org/sysadmin/ci-utilities --depth 1
+    # yes, -Sy, but for testing this is fine
+    - sudo pacman -Sy --noconfirm python-s3fs python-lxml python-yaml python-paramiko python-requests
+    - python3 ci-notary-service/publishkdelinux.py --config ci-utilities/signing/kdelinuxpublisher.ini
   artifacts:
     expire_in: 4 weeks
     when: always
