@@ -68,3 +68,6 @@ enable kmsconvt@.service
 # networkd - we use networkmanager
 disable systemd-networkd.service
 disable systemd-networkd-wait-online.service
+
+# sshd - allow the service to be enabled
+ignore sshd.service
