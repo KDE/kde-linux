@@ -66,6 +66,7 @@ imaging:
 # Run OpenQA testing on the built image.
 trigger-openqa:
   stage: test
+  resource_group: openqa
   rules:
     - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
       when: never
@@ -91,6 +92,9 @@ trigger-openqa:
     OPENQA_BRANCH: master
     TEST_REPOSITORY: ${CI_PROJECT_URL}.git
     TEST_REVISION: $CI_COMMIT_SHA
+    TEST_REF_PROTECTED: $CI_COMMIT_REF_PROTECTED
+    TEST_PIPELINE_SOURCE: $CI_PIPELINE_SOURCE
+    ARTIFACT_BRANCH: $CI_COMMIT_REF_NAME
 
 # Collect the JUnit files produced by the triggered openQA pipeline.
 openqa-report:
