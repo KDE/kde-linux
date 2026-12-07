@@ -1,0 +1,68 @@
+# Uzbek (New Latin) translation for KDE.
+# Copyright (C) 2026 KDE Community
+# This file is distributed under the same license as the package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-linux\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-10-17 10:43+0000\n"
+"PO-Revision-Date: 2026-11-20 15:46+0500\n"
+"Last-Translator: Mirzobek Idiyev <idiyevmh@gmail.com>\n"
+"Language-Team: Uzbek <kde-i18n-doc@kde.org>\n"
+"Language: uz\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:82
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” tool.\n"
+"\n"
+"Instead, try using “{}”."
+msgstr ""
+"KDE Linux tarkibiga “{}” vositasi kiritilmagan.\n"
+"\n"
+"Buning örniga “{}” dan foydalanib köring."
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:84
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” package manager.\n"
+"\n"
+"Graphical software is available using the Discover app center. To learn how "
+"to install software that’s not available in Discover, see {}"
+msgstr ""
+"KDE Linux tarkibiga “{}” paketlar boşqaruvçisi kiritilmagan.\n"
+"\n"
+"Grafik dasturlarni Discover ilovalar markazi orqali topiş mumkin. "
+"Discoverʼda mavjud bölmagan dasturlarni qanday örnatişni örganiş uçun {} "
+"sahifasiga qarang"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:86
+#, python-brace-format
+msgid ""
+"KDE Linux does not pre-install the “{}” package manager, but it can be added "
+"manually.\n"
+"\n"
+"To do so, follow the instructions at {}"
+msgstr ""
+"KDE Linux “{}” paketlar boşqaruvçisini oldindan örnatmaydi, biroq uni qölda "
+"qöşiş mumkin.\n"
+"\n"
+"Buning uçun {} manzilidagi körsatmalarga amal qiling"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:102
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” command.\n"
+"\n"
+"If you know it exists, and it’s important for your workflow, learn about "
+"options for getting it at {}"
+msgstr ""
+"KDE Linux tarkibiga “{}” buyruği kiritilmagan.\n"
+"\n"
+"Agar u mavjudligini bilsangiz va iş jarayoningiz uçun muhim bölsa, uni oliş "
+"usullari haqida {} manzilidan bilib oling"
