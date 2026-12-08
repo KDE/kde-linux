@@ -18,12 +18,14 @@
 /run0-sudo-shim/
 run0-sudo-shim.tar.gz
 
+/mkosi.extra/usr/.crates.toml
+/mkosi.extra/usr/.crates2.json
+/mkosi.extra/usr/bin/etc-mstack
+/mkosi.extra/usr/bin/etc-mstack-prepare
 /mkosi.extra/usr/bin/run0-sudo-shim
 /mkosi.extra/usr/lib/btrfs-migrator
-/mkosi.extra/usr/lib/etc-factory
 /mkosi.extra/usr/lib/kde-linux-sysupdated
 /mkosi.extra/usr/lib/kde-linux-sysupdated-redirector
-/mkosi.extra/usr/lib/systemd/system/etc-factory.service
 /mkosi.extra/usr/lib/systemd/system/kde-linux-sysupdated.service
 /mkosi.extra/usr/lib/systemd/system/kde-linux-sysupdated.socket
 
@@ -37,8 +39,6 @@ kde-linux_*
 /kde-linux.cache
 /kde-linux-sysupdated
 /mkosi.sandbox/etc/pacman.conf
-
-/etc-factory
 
 /live-root/
 
@@ -54,3 +54,4 @@ packages.txt
 /buildstream-efi/
 /buildstream-debugfs/
 source-checkout/
+/openqa/**/__pycache__/

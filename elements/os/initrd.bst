@@ -41,7 +41,6 @@ config:
     . /tmp/vars
     version="$(ls -1 /lib/modules | head -n1)"
     mkdir -p /tmp/initrd-overlay/usr/lib/systemd/system-generators
-    mkdir -p /tmp/initrd-overlay/usr/lib/systemd/system/local-fs-pre.target.wants
     mkdir -p /tmp/initrd-overlay/usr/lib/udev/rules.d
     cp /usr/lib/kde-linux/os-release /tmp/initrd-overlay/usr/lib/os-release
     cp /usr/lib/kde-linux/os-release /tmp/initrd-overlay/usr/lib/initrd-release
@@ -51,6 +50,6 @@ config:
       --kernel-image "/lib/modules/${version}/vmlinuz" \
       --kver "${version}" \
       --kernel-cmdline "rw console=tty0 console=ttyS0 quiet" \
-      --filesystems "ext4 btrfs erofs" \
-      --install 'basename grep fsck.ext4 systemd-dissect /usr/lib/btrfs-migrator /usr/lib/etc-factory /usr/lib/rootfs-transition /usr/lib/systemd/system-generators/00-kde-linux-os-release /usr/lib/systemd/system-generators/kde-linux-live-generator /usr/lib/systemd/system-generators/kde-linux-mount-generator /usr/lib/systemd/system/etc-factory.service /usr/lib/systemd/system/local-fs-pre.target.wants/etc-factory.service /usr/lib/systemd/system/systemd-loop@.service' \
+      --filesystems "ext4 btrfs erofs overlay" \
+      --install 'basename btrfs grep sha256sum fsck.ext4 systemd-dissect etc-mstack systemd-mstack mount.mstack systemd-vpick /usr/lib/btrfs-migrator /usr/lib/rootfs-transition /usr/lib/systemd/system-generators/00-kde-linux-os-release /usr/lib/systemd/system-generators/kde-linux-live-generator /usr/lib/systemd/system-generators/kde-linux-mount-generator /usr/lib/systemd/system/kde-linux-etc-mstack.service /usr/lib/systemd/system/systemd-loop@.service' \
       --include /tmp/initrd-overlay /

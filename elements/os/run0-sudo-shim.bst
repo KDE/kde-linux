@@ -20,7 +20,7 @@ sources:
 - kind: git_repo
   url: https://github.com/lordgrimmauld/run0-sudo-shim.git
   track: '*'
-  ref: 9fa985ddb9dc7f4d66aa7bfc3bc3188e4aa1d727
+  ref: 1.4.2-0-g9fa985ddb9dc7f4d66aa7bfc3bc3188e4aa1d727
 - kind: cargo2
   cargo-lock: Cargo.lock
   ref:

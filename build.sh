@@ -122,7 +122,14 @@ cp $BUILDSTREAM_EFI/usr/share/ovmf/Shell.efi $BUILDSTREAM_ROOTFS/usr/share/ovmf/
 
 wget --output-document=install.tar.zst --progress=dot:giga "https://kde-linux-packages.s3.kde.org/$KDE_LINUX_EDITION/artifacts/install.tar.zst"
 
-mkosi \
+# Keep Mkosi's ownership changes visible to the rootfs image builder.
+image_namespace=()
+if (( EUID != 0 )); then
+    image_namespace=(unshare --map-auto --map-root-user --)
+fi
+
+"${image_namespace[@]}" mkosi \
+    --package-cache-directory="$PWD/kde-linux.cache/mkosi-packages" \
     --environment="CI_COMMIT_SHORT_SHA=${CI_COMMIT_SHORT_SHA:-unknownSHA}" \
     --environment="CI_COMMIT_SHA=${CI_COMMIT_SHA:-unknownSHA}" \
     --environment="CI_PIPELINE_URL=${CI_PIPELINE_URL:-https://invent.kde.org}" \
@@ -188,13 +195,7 @@ mv "$OUTPUT/live" live-root
 time mkfs.erofs -zzstd -C 65536 --chunksize 65536 \
     kde-linux.cache/live.raw live-root > erofs-live.log 2>&1
 
-# Run as root inside an unprivileged user namespace instead of using sudo:
-# our uid maps to root there, so mkfs.erofs can read mode-000 files such as
-# /etc/shadow. Setuid bits are kept, and --all-root makes every file
-# root-owned in the image. The output is created as our user, so no chown.
-time unshare --map-root-user mkfs.erofs --all-root -zzstd \
-    -C 65536 --chunksize 65536 \
-    "-T$EPOCH" --ignore-mtime \
+time "${image_namespace[@]}" mkfs.erofs -zzstd -C 65536 --chunksize 65536 "-T$EPOCH" --ignore-mtime \
     "$ROOTFS_EROFS" "$OUTPUT" > erofs.log 2>&1
 cp --reflink=auto "$ROOTFS_EROFS" kde-linux.cache/root.raw
 
@@ -221,12 +222,6 @@ if [ $((iso_size % 2048)) -ne 0 ]; then
     sfdisk --relocate gpt-bak-std "$ISO"
 fi
 
-# In case the owner is root
-chown -R $UID:$UID mkosi.output
-
-# Create a torrent for the image
-./torrent-create.py "$VERSION" "$OUTPUT" "$ISO"
-
 go install -v github.com/folbricht/desync/cmd/desync@latest
 ~/go/bin/desync make --print-stats --chunk-size 1024:2048:4096 "$ROOTFS_CAIBX" "$ROOTFS_EROFS"
 # Be very careful with this file. It is here for backwards compat. It must not appear in SHA256SUMS.
@@ -240,6 +235,6 @@ zstd --threads=0 --rm "${OUTPUT}"_root-x86-64.tar
 
 # TODO before accepting new uploads perform sanity checks on the artifacts (e.g. the tar being well formed)
 
-# efi images and torrents are 700, make them readable so the server can serve them
-chmod go+r "$OUTPUT".* ./mkosi.output/*.efi ./mkosi.output/*.torrent
+# efi images are 700, make them readable so the server can serve them
+chmod go+r "$OUTPUT".* ./mkosi.output/*.efi
 ls -lah

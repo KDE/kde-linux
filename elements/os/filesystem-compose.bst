@@ -6,7 +6,7 @@ kind: compose
 build-depends:
 - os/btrfs-migrator.bst
 - os/run0-sudo-shim.bst
-- os/etc-factory.bst
+- os/etc-mstack.bst
 - os/kde-linux-sysupdated.bst
 - kde-linux-packages.bst:kde-buildstream.bst:os/deps.bst
 - os/initial-scripts.bst

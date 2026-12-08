@@ -73,12 +73,12 @@ stage() {
     # Prepare the staging upload tree.
     rm -rf upload-tree
     mkdir -p "$V2_TREE"
-    mv "$OUTDIR"/*.iso "$OUTDIR"/*.torrent upload-tree/
+    mv "$OUTDIR"/*.iso upload-tree/
     mv "$OUTDIR"/*.efi "$OUTDIR"/*.tar.zst "$OUTDIR"/*.erofs "$OUTDIR"/*.caibx "$V2_TREE/"
 
     (
         cd upload-tree
-        sha256sum -- *.iso *.torrent > SHA256SUMS
+        sha256sum -- *.iso > SHA256SUMS
         gpg --homedir="$GNUPGHOME" --output SHA256SUMS.gpg --detach-sign SHA256SUMS
     )
 
@@ -129,7 +129,7 @@ publish() {
     umask 022
     ./publisher/publisher --src "$S3_TARGET_STAGING" --output publish-artifacts --download
     shopt -s nullglob
-    publish_artifacts=(publish-artifacts/*.iso publish-artifacts/*.torrent publish-artifacts/*.efi publish-artifacts/*.tar.zst publish-artifacts/*.erofs publish-artifacts/*.caibx)
+    publish_artifacts=(publish-artifacts/*.iso publish-artifacts/*.efi publish-artifacts/*.tar.zst publish-artifacts/*.erofs publish-artifacts/*.caibx)
     shopt -u nullglob
     if [[ "${#publish_artifacts[@]}" -eq 0 ]]; then
         echo "No staged artifacts found at $S3_TARGET_STAGING; assuming this staging prefix was already published."

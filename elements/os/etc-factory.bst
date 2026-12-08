@@ -23,7 +23,7 @@ sources:
 - kind: git_repo
   url: invent:kde-linux/etc-factory.git
   track: master
-  ref: b79065dd75a7ccb36395301fcfbd9447e3816f38
+  ref: ff6f75c32120b372392eb8cdbb8b458ce8f708df
 - kind: cargo2
   cargo-lock: Cargo.lock
   ref:
