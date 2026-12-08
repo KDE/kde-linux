@@ -1,0 +1,68 @@
+# Copyright (C) 2026 This file is copyright:
+# This file is distributed under the same license as the kde-linux package.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-linux\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-10-17 10:43+0000\n"
+"PO-Revision-Date: 2026-11-16 11:25+0200\n"
+"Last-Translator: Λευτέρης Τ. <tripoleft@protonmail.com>\n"
+"Language-Team: Greek <kde-i18n-doc@kde.org>\n"
+"Language: el\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n != 1);\n"
+"X-Generator: Lokalize 26.08.3\n"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:82
+#, fuzzy, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” tool.\n"
+"\n"
+"Instead, try using “{}”."
+msgstr ""
+"Το KDE Linux δεν περιλαμβάνει το εργαλείο «{}».\n"
+"\n"
+"Δοκιμάστε το «{}»."
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:84
+#, fuzzy, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” package manager.\n"
+"\n"
+"Graphical software is available using the Discover app center. To learn how "
+"to install software that’s not available in Discover, see {}"
+msgstr ""
+"Το KDE Linux δεν περιλαμβάνει τον διαχειριστή πακέτων «{}».\n"
+"\n"
+"Μπορείτε να βρείτε εφαρμογές με γραφικό περιβάλλον στο κέντρο εφαρμογών "
+"«Ανακάλυψη». Για οδηγίες εγκατάστασης λογισμικού που δεν διατίθεται στην "
+"«Ανακάλυψη», δείτε {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:86
+#, fuzzy, python-brace-format
+msgid ""
+"KDE Linux does not pre-install the “{}” package manager, but it can be added "
+"manually.\n"
+"\n"
+"To do so, follow the instructions at {}"
+msgstr ""
+"Ο διαχειριστής πακέτων «{}» δεν είναι προεγκατεστημένος στο KDE Linux, αλλά "
+"μπορείτε να τον προσθέσετε χειροκίνητα.\n"
+"\n"
+"Για να τον προσθέσετε, ακολουθήστε τις οδηγίες στο {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:102
+#, fuzzy, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” command.\n"
+"\n"
+"If you know it exists, and it’s important for your workflow, learn about "
+"options for getting it at {}"
+msgstr ""
+"Το KDE Linux δεν περιλαμβάνει την εντολή «{}».\n"
+"\n"
+"Αν γνωρίζετε την εντολή και τη χρειάζεστε για τη δουλειά σας, δείτε τις "
+"επιλογές για να την αποκτήσετε στο {}"
