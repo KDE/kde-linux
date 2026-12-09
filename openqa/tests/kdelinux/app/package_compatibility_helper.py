@@ -29,7 +29,7 @@ class PackageCompatibilityHelperTests(unittest.TestCase):
             f.write(b'!<arch>\ndebian-binary')
 
         # Launch the helper by opening the package, then attach to it by PID.
-        self.opener = subprocess.Popen(['xdg-open', self.deb_path])
+        self.opener = subprocess.Popen(['kde-open', self.deb_path])
         pid = find_pid_on_atspi_bus('package-compatibility-helper')
 
         options = AppiumOptions()
