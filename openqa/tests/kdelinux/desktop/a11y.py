@@ -2,6 +2,7 @@
 # SPDX-FileCopyrightText: 2026 Thomas Duckworth <tduck@filotimoproject.org>
 
 import array
+import asyncio
 import json
 import os
 import pwd
@@ -13,12 +14,14 @@ import unittest
 from appium import webdriver
 from appium.options.common.base import AppiumOptions
 from appium.webdriver.common.appiumby import AppiumBy
+from dbus_fast import BusType
 from selenium.webdriver.support import expected_conditions as ec
 from selenium.webdriver.support.ui import WebDriverWait
 
 from lib.common import user_manager
 from lib.sut import openqa_junit_xml
 from lib.sut.openqa_autoinst import OpenQAAutoinst
+from lib.sut.systemd_unit_state import wait_until_unit_state
 
 # Checks that a base set of accessibility features work in all sessions.
 
@@ -67,17 +70,25 @@ class AccessibilityTests(unittest.TestCase):
         self.assertIsNotNone(match, f'KWin did not report its zoom level: {info}')
         return float(match[1])
 
-    def _orca_running(self, _driver=None):
-        return subprocess.run(
-            ['pgrep', '-u', str(os.getuid()), '-x', 'orca'],
-            stdout=subprocess.DEVNULL, check=False, timeout=5,
-        ).returncode == 0
+    def _wait_for_orca_state(self, *expected_states):
+        wait = wait_until_unit_state('orca.service', 'active_state',
+                                     expected_states,
+                                     1,
+                                     bus_type=BusType.SESSION)
+        try:
+            return asyncio.run(asyncio.wait_for(wait, timeout=15)).active_state
+        except TimeoutError:
+            raise self.failureException(
+                f'orca.service did not reach {" or ".join(expected_states)}'
+            ) from None
+
+    def _screen_reader_enabled(self):
+        return self._wait_for_orca_state('active', 'inactive', 'failed') == 'active'
 
     def _set_screen_reader(self, enabled):
-        if self._orca_running() != enabled:
+        if self._screen_reader_enabled() != enabled:
             self._send_key('super-alt-s')
-        self.wait.until(lambda _: self._orca_running() == enabled,
-                        f'Orca did not {"start" if enabled else "stop"}')
+            self._wait_for_orca_state('active' if enabled else 'inactive')
 
     def _record_sound(self, trigger):
         recorder = subprocess.Popen([
@@ -113,24 +124,18 @@ class AccessibilityTests(unittest.TestCase):
 
     def test_screen_reader(self):
         """The session shortcut starts Orca and it produces audio."""
-        originally_running = self._orca_running()
-        try:
-            self._set_screen_reader(False)
-            self._set_screen_reader(True)  # pgrep gates creation of the recorder.
-            # Ask Orca to announce the default button after capture starts.
-            self._record_sound(lambda: self._send_key('insert-e'))
-            self._set_screen_reader(False)
-        finally:
-            self._set_screen_reader(originally_running)
+        self.addCleanup(self._set_screen_reader, self._screen_reader_enabled())
+        self._set_screen_reader(False)
+        self._set_screen_reader(True)
+        # Ask Orca to announce the default button after capture starts.
+        self._record_sound(lambda: self._send_key('insert-e'))
+        self._set_screen_reader(False)
 
     def test_text_to_speech(self):
         """Speech Dispatcher produces audio by itself."""
-        originally_running = self._orca_running()
-        try:
-            self._set_screen_reader(False)
-            self._record_sound(lambda: self._command('spd-say', '--wait', 'This is an accessibility test.'))
-        finally:
-            self._set_screen_reader(originally_running)
+        self.addCleanup(self._set_screen_reader, self._screen_reader_enabled())
+        self._set_screen_reader(False)
+        self._record_sound(lambda: self._command('spd-say', '--wait', 'This is an accessibility test.'))
 
     def test_zoom(self):
         """Shortcuts to zoom in/out in KWin work."""
