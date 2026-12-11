@@ -14,11 +14,11 @@ STAGING=
 TESTING=
 while [[ $# -gt 0 ]]; do
     case "$1" in
-        --stage)
+        --staging)
             STAGING=1
             shift
             ;;
-        --test)
+        --testing)
             TESTING=1
             shift
             ;;
