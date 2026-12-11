@@ -56,7 +56,6 @@ if [ "$CONTAINER_RUNTIME" = "podman" ]; then
   # podman requires the volume mount points to exist already
   mkdir -p "${SCRIPT_DIR}/kde-linux.cache/pacman"
   mkdir -p "${SCRIPT_DIR}/kde-linux.cache/mkosi.pacman"
-  mkdir -p "${SCRIPT_DIR}/kde-linux.cache/flatpak"
 fi
 
 # Exit if Docker or Podman are not available.
@@ -64,9 +63,6 @@ if ! command -v "$CONTAINER_RUNTIME" > /dev/null 2>&1; then
   echo "$CONTAINER_RUNTIME not available on the system! Make sure it is installed."
   exit 1
 fi
-
-# Make sure we have the latest available Arch Linux image.
-$CONTAINER_RUNTIME pull archlinux:latest
 
 ENV_OPTIONS=""
 if [ -n "$MIRRORS_COUNTRY" ];
@@ -87,11 +83,11 @@ $CONTAINER_RUNTIME run \
   --volume="${SCRIPT_DIR}:/workspace" \
   --volume="${SCRIPT_DIR}/kde-linux.cache/pacman:/var/cache/pacman/pkg" \
   --volume="${SCRIPT_DIR}/kde-linux.cache/mkosi.pacman:/var/cache/mkosi.pacman" \
-  --volume="${SCRIPT_DIR}/kde-linux.cache/flatpak:/var/lib/flatpak" \
   --volume="/dev:/dev" \
   --workdir="/workspace" \
   --rm \
   $ENGINE_OPTIONS \
   $ENV_OPTIONS \
+  --pull=always \
   archlinux:latest \
   /workspace/in_docker.sh "$@"
