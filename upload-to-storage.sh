@@ -56,7 +56,7 @@ if [ ! -d upload-tree ]; then
     mv "$OUTDIR"/*.iso upload-tree/images/
     mv "$OUTDIR"/*.efi "$OUTDIR"/*.tar.zst "$OUTDIR"/*.erofs "$OUTDIR"/*.caibx upload-tree/sysupdate/v3/
     (
-        cd upload-tree
+        cd upload-tree/images
         sha256sum -- *.iso > SHA256SUMS
 
         gpg --homedir="$GNUPGHOME" --output SHA256SUMS.gpg --detach-sign SHA256SUMS
