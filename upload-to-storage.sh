@@ -15,7 +15,7 @@ TESTING=
 while [[ $# -gt 0 ]]; do
     case "$1" in
         --stage)
-            STAGEING=1
+            STAGING=1
             shift
             ;;
         --test)
