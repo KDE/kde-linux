@@ -51,7 +51,8 @@ SYSUPDATE_PUBKEY_B64=$(gpg --homedir="$GNUPGHOME" --export --armor "KDE Linux op
 
 mv upload-tree upload-tree-old || true
 if [ ! -d upload-tree ]; then
-    mkdir -p upload-tree/sysupdate/v3
+    mkdir -p upload-tree/sysupdate/v3/
+    mkdir -p upload-tree/images/
     mv "$OUTDIR"/*.iso upload-tree/images/
     mv "$OUTDIR"/*.efi "$OUTDIR"/*.tar.zst "$OUTDIR"/*.erofs "$OUTDIR"/*.caibx upload-tree/sysupdate/v3/
     (
