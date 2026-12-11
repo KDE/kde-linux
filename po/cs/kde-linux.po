@@ -1,0 +1,71 @@
+# Czech translations for kde-linux package.
+# Copyright (C) 2026 This file is copyright:
+# This file is distributed under the same license as the kde-linux package.
+# SPDX-FileCopyrightText: 2026 Libor Filípek <libor.filipek@gmail.com>
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-linux\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-10-17 10:43+0000\n"
+"PO-Revision-Date: 2026-12-08 13:43+0100\n"
+"Last-Translator: Libor Filípek <libor.filipek@gmail.com>\n"
+"Language-Team: Czech <kde-i18n-doc@kde.org>\n"
+"Language: cs\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n==1) ? 0 : (n>=2 && n<=4) ? 1 : 2;\n"
+"X-Generator: Lokalize 26.08.3\n"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:82
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” tool.\n"
+"\n"
+"Instead, try using “{}”."
+msgstr ""
+"KDE Linux neobsahuje nástroj \"{}\".\n"
+"\n"
+"Zkuste místo toho použít \"{}\"."
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:84
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” package manager.\n"
+"\n"
+"Graphical software is available using the Discover app center. To learn how "
+"to install software that’s not available in Discover, see {}"
+msgstr ""
+"KDE Linux neobsahuje správce balíčků \"{}\".\n"
+"\n"
+"Grafický software je k dispozici prostřednictvím centra aplikací Discover. "
+"Informace o tom, jaknainstalovat software, který není k dispozici v "
+"Discover, najdete v {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:86
+#, python-brace-format
+msgid ""
+"KDE Linux does not pre-install the “{}” package manager, but it can be added "
+"manually.\n"
+"\n"
+"To do so, follow the instructions at {}"
+msgstr ""
+"KDE Linux nemá předinstalovaný správce balíčků \"{}\", lze jej však "
+"přidatručně.\n"
+"\n"
+"Postupujte podle pokynů na stránce {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:102
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” command.\n"
+"\n"
+"If you know it exists, and it’s important for your workflow, learn about "
+"options for getting it at {}"
+msgstr ""
+"KDE Linux neobsahuje příkaz \"{}\".\n"
+"\n"
+"Pokud víte, že tento příkaz existuje, a je důležitý pro váš pracovní postup, "
+"přečtěte si omožnostech, jak jej získat, na stránce {}"
