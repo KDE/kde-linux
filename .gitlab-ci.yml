@@ -6,6 +6,17 @@ include:
     file:
       - /gitlab-templates/pre-commit.yml
       - /gitlab-templates/blocks/workflow.yml
+  - project: sysadmin/ci-utilities
+    file: /gitlab-templates/openqa.yml
+    inputs:
+      bucket: kde-linux-qa
+      matrix:
+        - OPENQA_FLOW: [install, upgrade, rolling-upgrade]
+        - OPENQA_FLOW: [install, upgrade, rolling-upgrade]
+          OPENQA_FLAVOR_SUFFIX: "-encrypted"
+          FDE_INSTALL: "1"
+      needs: [imaging]
+      publish_project: kde-linux/kde-linux
 
 stages:
   - validate
@@ -64,9 +75,9 @@ imaging:
       dotenv: build.env
 
 # Run OpenQA testing on the built image.
-trigger-openqa:
-  stage: test
-  resource_group: openqa
+openqa:
+  # Only run each flow once at a time across pipelines.
+  resource_group: openqa-$OPENQA_FLOW$OPENQA_FLAVOR_SUFFIX
   rules:
     - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
       when: never
@@ -75,48 +86,6 @@ trigger-openqa:
     - if: $CI_COMMIT_BRANCH =~ /^work\//
       when: manual
     - when: on_success
-  needs:
-    - job: imaging
-      artifacts: true
-  trigger:
-    project: kde-linux/os-autoinst-distri-kdelinux
-    branch: $OPENQA_BRANCH
-    strategy: depend
-  variables:
-    IMAGE_URL: $IMAGE_URL
-    CHANNEL_URL: $CHANNEL_URL
-    VARIANT: $VARIANT
-    STAGING_CHANNEL_URL: $STAGING_CHANNEL_URL
-    SYSUPDATE_PUBKEY_B64: $SYSUPDATE_PUBKEY_B64
-    UPSTREAM_CI_PIPELINE_URL: $UPSTREAM_CI_PIPELINE_URL
-    OPENQA_BRANCH: master
-    TEST_REPOSITORY: ${CI_PROJECT_URL}.git
-    TEST_REVISION: $CI_COMMIT_SHA
-    TEST_REF_PROTECTED: $CI_COMMIT_REF_PROTECTED
-    TEST_PIPELINE_SOURCE: $CI_PIPELINE_SOURCE
-    ARTIFACT_BRANCH: $CI_COMMIT_REF_NAME
-
-# Collect the JUnit files produced by the triggered openQA pipeline.
-openqa-report:
-  stage: test
-  image: python:3.13-alpine
-  rules:
-    - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
-      when: never
-    - when: always
-  needs:
-    - job: trigger-openqa
-      artifacts: false
-  script:
-    - python3 .gitlab-ci/scripts/download-openqa-results.py
-  artifacts:
-    when: always
-    expire_in: 4 weeks
-    reports:
-      junit:
-        - openqa-results/**/gitlab-artifacts/*-results.xml
-    paths:
-      - openqa-results/
 
 # Publish the staged image in storage.
 publish:
@@ -131,8 +100,11 @@ publish:
   needs:
     - job: imaging
       artifacts: true
-    - job: trigger-openqa
+    - job: openqa
       artifacts: false
+    - job: openqa-promote-artifacts
+      artifacts: false
+      optional: true
   allow_failure: false
   image: s3.kde.org/ci-vm-images/kde-linux-builder
   id_tokens: *tokens
