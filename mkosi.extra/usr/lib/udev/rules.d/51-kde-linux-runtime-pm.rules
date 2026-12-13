@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# SPDX-FileCopyrightText: 2026 Thomas Duckworth <tduck@filotimoproject.org>
+
+# Have idle devices power themselves down, which is off by default in the kernel.
+# This should save some power.
+
+ACTION=="add|bind", SUBSYSTEM=="pci", TEST=="power/control", ATTR{power/control}="auto"
+
+ACTION=="add", SUBSYSTEM=="ata_port", TEST=="device/power/control", ATTR{device/power/control}="auto"
+
+# Skip anything with a HID interface, so input devices aren't rendered unusable.
+ACTION=="add", SUBSYSTEM=="usb", ENV{DEVTYPE}=="usb_device", \
+    ENV{ID_USB_INTERFACES}=="?*", ENV{ID_USB_INTERFACES}!="*:03????:*", \
+    TEST=="power/control", ATTR{power/control}="auto"
