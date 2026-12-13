@@ -31,7 +31,7 @@ echo "rw \
   lsm=landlock,lockdown,yama,integrity,bpf \
   zswap.enabled=0 \
   preempt=full threadirqs \
-  nohz=on nohz_full=all \
+  nohz=on \
   rcu_nocbs=all rcutree.enable_rcu_lazy=1 \
   amdgpu.dcdebugmask=0x10 \
   nowatchdog \
@@ -45,16 +45,12 @@ ukify build \
 
 # "preempt=full threadirqs" reduces latency especially for audio and gaming workflows.
 
-# "nohz=on nohz_full=all" stops waking up a CPU more than once a second if it has fewer
-# than 2 tasks. This reduces latency for userspace software and may also save power. The
-# kernel requires at least one CPU to not be using this mode, but it will choose one for
-# us. This requires nohz=on, which is the default, but we manually specify it here anyway
-# because nohz_full=all needs it and we don't want that to break.
+# "nohz=on" stops the scheduling-clock tick on idle CPUs, which saves power. It's the
+# default, but we manually specify it here anyway because we don't want that to break.
 
 # "rcu_nocbs=all rcutree.enable_rcu_lazy=1" turns on batched/lazy RCU on all CPUs,
-# reducing wake-ups and therefore power usage. rcu_nocbs=all is actually turned on
-# automatically by nohz_full=all, but we manually specify it here anyway because
-# rcutree.enable_rcu_lazy=1 needs it and we don't want that to break.
+# reducing wake-ups and therefore power usage. rcutree.enable_rcu_lazy=1 only affects
+# CPUs listed in rcu_nocbs, so both are needed.
 
 # "nowatchdog" turns off all watchdog functionality.
 
@@ -63,7 +59,7 @@ echo "rw rootflags=subvol=@system,compress=zstd:-4,lazytime \
   lsm=landlock,lockdown,yama,integrity,bpf \
   zswap.enabled=0 \
   preempt=full threadirqs \
-  nohz=on nohz_full=all \
+  nohz=on \
   rcu_nocbs=all rcutree.enable_rcu_lazy=1 \
   amdgpu.dcdebugmask=0x10 \
   nowatchdog \
