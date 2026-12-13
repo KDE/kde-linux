@@ -87,18 +87,17 @@ class SystemDevelopmentTests(unittest.TestCase):
             'developer mode did not return to its original state')
 
     def test_3_set_up_system_development(self):
-        """Setting up system development must install kde-builder and configure."""
+        """Setting up system development must configure kde-builder."""
         self.assertTrue(
             os.access(SET_UP_SYSTEM_DEVELOPMENT, os.X_OK),
             f'{SET_UP_SYSTEM_DEVELOPMENT} is missing or not executable')
 
-        # Downloads and installs kde-builder, so it needs network and some time.
         first_run = subprocess.Popen(
             ['run0', '--empower', LOCAL_BIN_PATH, SET_UP_SYSTEM_DEVELOPMENT],
             stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
         self.polkit.authenticate(required=False)
         try:
-            _, stderr = first_run.communicate(timeout=60)
+            _, stderr = first_run.communicate(timeout=10)
         except subprocess.TimeoutExpired:
             first_run.kill()
             _, stderr = first_run.communicate()
@@ -107,9 +106,7 @@ class SystemDevelopmentTests(unittest.TestCase):
             first_run.returncode, 0,
             f'{SET_UP_SYSTEM_DEVELOPMENT} failed: {stderr.strip()}')
 
-        kde_builder = Path.home() / '.local' / 'bin' / 'kde-builder'
         config = Path.home() / '.config' / 'kde-builder.yaml'
-        self.assertTrue(kde_builder.is_file(), f'{kde_builder} was not installed')
         self.assertTrue(config.is_file(), f'{config} was not created')
 
         # A second run must find everything already in place and do nothing.

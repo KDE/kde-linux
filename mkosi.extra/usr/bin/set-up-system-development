@@ -22,16 +22,6 @@ fi
 set-up-systemd-extension -n kde -d "${HOME}"
 
 echo
-if [ -f "${HOME}/.local/bin/kde-builder" ]; then
-    echo "== kde-builder build tool: already installed, skipping =="
-else
-    echo "== kde-builder build tool: needs setup =="
-    echo 'Downloading and installing...'
-    uv tool install git+https://invent.kde.org/sdk/kde-builder.git
-    DID_SOMETHING=true
-fi
-
-echo
 if [ -f "${HOME}/.config/kde-builder.yaml" ]; then
     echo "== kde-builder config file: already present, skipping =="
 else
