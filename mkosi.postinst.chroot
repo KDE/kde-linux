@@ -106,12 +106,30 @@ cat /usr/lib/os-release
 mv -v /usr/share/applications/kde-mimeapps.list /usr/share/applications/mimeapps.list
 mv -v /usr/share/applications/kde-linux-mimeapps.list /usr/share/applications/kde-mimeapps.list
 
+# On Arch-based KDE Linux, install our Python package for the Flatpak installer.
+# (On Buildstream, it has already been installed as a bst element.)
+# So ***don't merge this into Buildstream!***
+cd /tmp
+git clone --depth 1 https://invent.kde.org/system/flatpak-installer-tooling.git
+# Make a virtual env under /tmp, with pip and setuptools, as a bootstrap so that we can 
+# install flatpak-installer-tooling into the system python env. --no-deps as the deps
+# should have been installed as Arch packages.
+python -m venv --system-site-packages temp-venv
+temp-venv/bin/python -m pip install setuptools
+temp-venv/bin/python -m pip \
+                        --python "$(which python)" \
+                        install \
+                        --break-system-packages \
+                        --no-deps \
+                        --compile \
+                        ./flatpak-installer-tooling
+
 download_flatpaks() {
     # Setting "*" will let Flatpak download all languages at once
     flatpak config --set languages "*"
 
     # Install Flatpaks as per the preinstall config
-    /usr/lib/install-flatpaks-from-spec \
+    install-flatpaks-from-spec \
         --spec-path /usr/share/kde-linux/preinstalled-flatpak-spec.yaml \
         --history-path /usr/share/kde-linux/preinstalled-flatpak-history.yaml
 
