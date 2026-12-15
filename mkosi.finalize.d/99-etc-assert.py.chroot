@@ -1,0 +1,27 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# SPDX-FileCopyrightText: 2026 Harald Sitter <sitter@kde.org>
+
+from pathlib import Path
+
+def make_fatal(e):
+    raise e
+
+# Make sure all dirents in the factory are files we can replicate via the mstack.
+# Most notably a socket would not be and as such must not appear in the lower layer.
+# For context: https://invent.kde.org/kde-linux/etc-mstack/-/merge_requests/1
+for root, _dirs, files in Path('/usr/share/factory/etc/').walk(on_error=make_fatal, follow_symlinks=False):
+    for file in files:
+        dirent = root.joinpath(file)
+        st = dirent.lstat()
+
+        if dirent.is_dir():
+            continue
+
+        if dirent.is_file():
+            continue
+
+        if dirent.is_symlink():
+            continue
+
+        raise AssertionError(f"{dirent} is not a supported file type. etc-mstack may need adjustments!")
