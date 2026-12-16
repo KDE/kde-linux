@@ -195,7 +195,7 @@ mv "$OUTPUT/live" live-root
 time mkfs.erofs -zzstd -C 65536 --chunksize 65536 \
     kde-linux.cache/live.raw live-root > erofs-live.log 2>&1
 
-time "${image_namespace[@]}" mkfs.erofs -zzstd -C 65536 --chunksize 65536 "-T$EPOCH" --ignore-mtime \
+time "${image_namespace[@]}" mkfs.erofs --all-root -zzstd -C 65536 --chunksize 65536 "-T$EPOCH" --ignore-mtime \
     "$ROOTFS_EROFS" "$OUTPUT" > erofs.log 2>&1
 cp --reflink=auto "$ROOTFS_EROFS" kde-linux.cache/root.raw
 
