@@ -49,7 +49,6 @@ enable kde-linux-btrfs.service
 enable kde-linux-configure-firefox.path
 enable kde-linux-iw-set-regdomain.path
 enable kde-linux-openqa-setup.service
-enable kde-linux-powertop.service
 enable kde-linux-snapper-home-gc.path
 enable kde-linux-volatile-var-lib-flatpak.service
 enable kde-linux-sysupdated.socket
