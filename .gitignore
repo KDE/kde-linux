@@ -17,6 +17,7 @@
 /btrfs-migrator/target/
 /run0-sudo-shim/
 run0-sudo-shim.tar.gz
+/rootfs-transition/target/
 
 /mkosi.extra/usr/.crates.toml
 /mkosi.extra/usr/.crates2.json
@@ -28,6 +29,7 @@ run0-sudo-shim.tar.gz
 /mkosi.extra/usr/lib/kde-linux-sysupdated-redirector
 /mkosi.extra/usr/lib/systemd/system/kde-linux-sysupdated.service
 /mkosi.extra/usr/lib/systemd/system/kde-linux-sysupdated.socket
+/mkosi.extra/usr/lib/rootfs-transition
 
 /mkosi.conf.d/40-kde-packages.conf
 

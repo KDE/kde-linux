@@ -86,6 +86,9 @@ sudo pacman --sync --refresh --refresh --noconfirm
 # Make sure permissions are sound
 ./permission-fix.sh
 
+cargo build --release --locked --manifest-path rootfs-transition/Cargo.toml
+cp -v rootfs-transition/target/release/rootfs-transition mkosi.extra/usr/lib/
+
 cargo build --release --manifest-path btrfs-migrator/Cargo.toml
 cp -v btrfs-migrator/target/release/btrfs-migrator mkosi.extra/usr/lib/
 
