@@ -1,0 +1,10 @@
+# SPDX-License-Identifier: BSD-2-Clause
+# SPDX-FileCopyrightText: None
+
+[package]
+name = "kde-linux-generators"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+etc-os-release = "0.2.0"
