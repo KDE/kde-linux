@@ -24,4 +24,4 @@ config:
   - rm --recursive /usr/share/bash-completion
 
   # There is no need for charset conversion in the initrd. Besides, everything is UTF-8 on KDE Linux anyway.
-  - rm --recursive /usr/lib/x86_64-linux-gnu/gconv
+  - rm --recursive /usr/lib/%{gcc_triplet}/gconv

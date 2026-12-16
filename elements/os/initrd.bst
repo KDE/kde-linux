@@ -36,7 +36,7 @@ config:
   - mkdir -p /var/tmp
   - mkdir -p /boot
   - prepare-image.sh --sysroot / --rootpasswd root --seed "%{uuidnamespace}" >/tmp/vars
-  - echo '/usr/lib/x86_64-linux-gnu' >/etc/ld.so.conf
+  - echo '/usr/lib/%{gcc_triplet}' >/etc/ld.so.conf
   - |
     . /tmp/vars
     version="$(ls -1 /lib/modules | head -n1)"
