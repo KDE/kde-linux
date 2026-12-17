@@ -11,8 +11,6 @@
 /systemdOS_*/
 /kde-builder/
 /.secure_files/
-/upload-vacuum/upload-vacuum
-/upload-vacuum/vendor/
 /btrfs-cleanup/target/
 /btrfs-migrator/target/
 /run0-sudo-shim/
