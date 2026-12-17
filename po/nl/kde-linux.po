@@ -36,9 +36,11 @@ msgid ""
 "Graphical software is available using the Discover app center. To learn how "
 "to install software that’s not available in Discover, see {}"
 msgstr ""
-"KDE Linux bevat niet de pakketbeheerder “{}”.Grafische software is "
-"beschikbaar via de toepassing Discover. Zie {} voor meer informatie over het "
-"installeren van software die niet beschikbaar is in Discover, zie {}"
+"KDE Linux bevat niet de pakketbeheerder “{}”.\n"
+"\n"
+"Grafische software is beschikbaar via de toepassing Discover.Voor meer "
+"informatie over het installeren van software die niet beschikbaar is in "
+"Discover, zie {}"
 
 #: mkosi.extra/usr/lib/command-not-found-handler.py:86
 #, python-brace-format
