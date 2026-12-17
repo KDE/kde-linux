@@ -86,9 +86,6 @@ sudo pacman --sync --refresh --refresh --noconfirm
 # Make sure permissions are sound
 ./permission-fix.sh
 
-cargo build --release --manifest-path btrfs-migrator/Cargo.toml
-cp -v btrfs-migrator/target/release/btrfs-migrator mkosi.extra/usr/lib/
-
 # Unprivileged sudo(1) CLI that rewrites its arguments into a run0 invocation.
 # Tarball of commit 9fa985d == tag 1.4.2; digest checked against a git fetch of that commit.
 RUN0_SUDO_SHIM_COMMIT=9fa985ddb9dc7f4d66aa7bfc3bc3188e4aa1d727

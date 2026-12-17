@@ -11,8 +11,6 @@
 /systemdOS_*/
 /kde-builder/
 /.secure_files/
-/btrfs-cleanup/target/
-/btrfs-migrator/target/
 /run0-sudo-shim/
 run0-sudo-shim.tar.gz
 
@@ -21,7 +19,6 @@ run0-sudo-shim.tar.gz
 /mkosi.extra/usr/bin/etc-mstack
 /mkosi.extra/usr/bin/etc-mstack-prepare
 /mkosi.extra/usr/bin/run0-sudo-shim
-/mkosi.extra/usr/lib/btrfs-migrator
 /mkosi.extra/usr/lib/kde-linux-sysupdated
 /mkosi.extra/usr/lib/kde-linux-sysupdated-redirector
 /mkosi.extra/usr/lib/systemd/system/kde-linux-sysupdated.service

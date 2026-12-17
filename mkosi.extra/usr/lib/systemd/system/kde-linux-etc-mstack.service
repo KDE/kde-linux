@@ -12,9 +12,6 @@ ConditionKernelCommandLine=!systemd.volatile
 # Doesn't exist anymore but let's express intent here
 Conflicts=etc-factory.service
 
-# First transition to rootfsv3 if needed so we have a consistent state to work with
-After=kde-linux-rootfs-transition.service
-
 # Used as `layer@0`
 Requires=sysusr-usr.mount
 After=sysusr-usr.mount
