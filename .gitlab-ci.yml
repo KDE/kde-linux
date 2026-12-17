@@ -129,6 +129,8 @@ publish:
   id_tokens: *tokens
   variables: *variables
   resource_group: kde-linux-publish
+  before_script:
+    - pip install --break-system-packages lxml PyYAML paramiko requests s3fs
   script:
     - git config --global --add safe.directory $CI_PROJECT_DIR
     - git clone https://invent.kde.org/sysadmin/ci-notary-service.git --depth 1 --branch work/bshah/kdelinux
@@ -159,6 +161,8 @@ publish-manual:
   id_tokens: *tokens
   variables: *variables
   resource_group: kde-linux-publish
+  before_script:
+    - pip install --break-system-packages lxml PyYAML paramiko requests s3fs
   script:
     - git config --global --add safe.directory $CI_PROJECT_DIR
     - git clone https://invent.kde.org/sysadmin/ci-notary-service.git --depth 1 --branch work/bshah/kdelinux
