@@ -132,6 +132,15 @@ rm -rf \
     /usr/share/lshw/artwork \
     /usr/share/lshw/ui
 
+# Vulkan Cube apps that came along for the ride in the vulkan-tools repo
+rm -rf \
+    /usr/bin/vkcube \
+    /usr/bin/vkcubepp \
+    /usr/share/applications/vkcube.desktop \
+    /usr/share/applications/vkcubepp.desktop \
+    /usr/share/icons/hicolor/256x256/apps/vkcube.png \
+    /usr/share/icons/hicolor/256x256/apps/vkcubepp.png
+
 ## Miscellaneous application entries that have zero value because we either have better stuff or they're for terminal applications
 rm -rf \
     /usr/share/applications/avahi-discover.desktop \
