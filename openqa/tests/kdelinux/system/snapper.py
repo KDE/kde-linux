@@ -420,17 +420,21 @@ class SnapperTests(unittest.TestCase):
         self.assertNotIn(
             config, _active_configs(), f'{config} was not pruned from {SYSCONFIG}')
 
-    def test_13_deleting_a_user_collects_their_config_and_home(self):
-        """Deleting a user must trip the passwd watcher, taking the config and the home with it."""
+    def _delete_account_with_config(self, *userdel_args):
         home, config = self._account_with_config()
+        (home / 'keep-me').write_text('precious')
 
         # The accounts the earlier tests create and delete write /etc/passwd often
         # enough to trip the unit's start rate limit, which would keep the watcher
         # from starting it at all here.
         _run('systemctl', 'reset-failed', 'kde-linux-snapper-home-gc.service')
 
-        self._must_run('userdel', '--force', SUBVOLUME_USER)
-        _wait(lambda: not config.exists() and not home.exists(), GC_TIMEOUT)
+        # Not checking the result, userdel --remove reports failure because it
+        # cannot delete a home with snapshots in it. That is left to the watcher.
+        userdel = _run('userdel', '--force', *userdel_args, SUBVOLUME_USER)
+        with self.assertRaises(KeyError, msg=f'userdel failed: {userdel.stderr.strip()}'):
+            pwd.getpwnam(SUBVOLUME_USER)
+        _wait(lambda: not config.exists(), GC_TIMEOUT)
 
         journal = _journal('kde-linux-snapper-home-gc.service')
         self.assertFalse(
@@ -439,7 +443,28 @@ class SnapperTests(unittest.TestCase):
         self.assertNotIn(
             f'home_{SUBVOLUME_UID}', _active_configs(),
             f'home_{SUBVOLUME_UID} is still listed in {SYSCONFIG}:\n{journal}')
-        self.assertFalse(home.exists(), f'{home} was not deleted with the account:\n{journal}')
+        return home
+
+    def test_13_deleting_a_user_keeps_their_home(self):
+        """Deleting only the account must take the config with it but leave the files alone."""
+        home = self._delete_account_with_config()
+
+        # The home would go after the config, so wait for the watcher to finish.
+        _wait(lambda: _run(
+            'systemctl', 'is-active', 'kde-linux-snapper-home-gc.service',
+        ).stdout.strip() == 'inactive', GC_TIMEOUT)
+        self.assertTrue(
+            (home / 'keep-me').is_file(),
+            f'{home} was deleted:\n{_journal("kde-linux-snapper-home-gc.service")}')
+
+    def test_14_deleting_a_user_and_their_files_deletes_the_home(self):
+        """Deleting the account with its files must take the home and its snapshots too."""
+        home = self._delete_account_with_config('--remove')
+
+        _wait(lambda: not home.exists(), GC_TIMEOUT)
+        self.assertFalse(
+            home.exists(),
+            f'{home} was left behind:\n{_journal("kde-linux-snapper-home-gc.service")}')
 
 
 if __name__ == '__main__':

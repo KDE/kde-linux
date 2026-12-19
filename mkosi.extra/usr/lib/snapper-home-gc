@@ -2,8 +2,9 @@
 # SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 # SPDX-FileCopyrightText: 2026 Hadi Chokr <hadichokr@icloud.com>
 
-# Deletes home configs that have no user left, along with their snapshots and
-# the home subvolume. Runs off snapper-cleanup.timer through a drop-in.
+# Deletes home configs that have no user left, along with their snapshots. The
+# home subvolume only goes too if userdel was asked to remove it, which the
+# userdel-pre.d hook notes down. Runs off snapper-cleanup.timer through a drop-in.
 
 import os
 import pwd
@@ -14,6 +15,9 @@ from pathlib import Path
 
 CONFIGS = Path("/etc/snapper/configs")
 NSSWITCH = Path("/etc/nsswitch.conf")
+
+# Written by /etc/shadow-maint/userdel-pre.d/50-kde-linux-snapper-home.
+REQUESTS = Path("/run/kde-linux-snapper-home-gc")
 
 # CONF_DIR is baked in at build time: /etc/conf.d on Arch, /etc/sysconfig on
 # buildstream, with a symlink between the two. Resolve to land on the real file.
@@ -107,6 +111,14 @@ def clear_allow_users(path):
     tmp.replace(path)
 
 
+def removal_requested(uid, subvolume):
+    # Anything but a clear request for this very home means keeping it.
+    try:
+        return (REQUESTS / str(uid)).read_text() == subvolume
+    except (OSError, UnicodeError):
+        return False
+
+
 def run(*args):
     return subprocess.run(args, check=False).returncode == 0
 
@@ -160,10 +172,15 @@ def main():
                   file=sys.stderr)
             continue
 
+        if not removal_requested(uid, subvolume):
+            print(f"Keeping {subvolume}, its removal was not requested")
+            continue
+
         # Only now, delete refuses while .snapshots is still nested in there.
         print(f"Deleting {subvolume}")
         if not run("btrfs", "subvolume", "delete", subvolume):
             print(f"Failed to delete {subvolume}, leaving it behind", file=sys.stderr)
+        (REQUESTS / str(uid)).unlink(missing_ok=True)
 
     return 0
 

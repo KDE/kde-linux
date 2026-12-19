@@ -1,0 +1,56 @@
+#!/usr/bin/env python3
+# SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
+# SPDX-FileCopyrightText: 2026 Guilherme Lindner <gui666@gmail.com>
+
+# Notes down whether userdel was asked to remove the home. It cannot delete a
+# subvolume that still has .snapshots nested in it, so snapper-home-gc has to
+# finish the job, and that has no other way to tell "remove" from "keep".
+#
+# userdel may still refuse to delete the user after this ran, so do not touch
+# the home or its snapshots here. Failing would block userdel, so never do that;
+# without a note the home is kept.
+
+import getopt
+import os
+import pwd
+import sys
+from pathlib import Path
+
+REQUESTS = Path("/run/kde-linux-snapper-home-gc")
+
+LONG_OPTIONS = ["force", "help", "remove", "root=", "prefix=", "selinux-user"]
+
+
+def parse(cmdline):
+    # Same parsing rules as userdel itself: bundled and abbreviated options.
+    options, _ = getopt.gnu_getopt(cmdline[1:], "fhrR:P:Z", LONG_OPTIONS)
+    names = {name for name, _ in options}
+    if names & {"-R", "--root", "-P", "--prefix"}:
+        # Not about this system's users.
+        return False, False
+    return bool(names & {"-r", "--remove"}), bool(names & {"-f", "--force"})
+
+
+def main():
+    user = pwd.getpwnam(os.environ["SUBJECT"])
+    request = REQUESTS / str(user.pw_uid)
+    # Whatever an earlier, refused userdel asked for no longer counts.
+    request.unlink(missing_ok=True)
+
+    cmdline = Path(f"/proc/{os.getppid()}/cmdline").read_bytes()
+    remove, force = parse([os.fsdecode(arg) for arg in cmdline.split(b"\0")[:-1]])
+    if not remove:
+        return
+    # userdel leaves homes of somebody else alone unless forced.
+    if not force and os.stat(user.pw_dir).st_uid != user.pw_uid:
+        return
+
+    REQUESTS.mkdir(mode=0o700, exist_ok=True)
+    request.write_text(user.pw_dir)
+
+
+if __name__ == "__main__":
+    try:
+        main()
+    except (KeyError, OSError, getopt.GetoptError) as error:
+        print(f"Keeping the home directory: {error}", file=sys.stderr)
