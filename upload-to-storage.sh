@@ -83,7 +83,7 @@ if [[ "${STAGING}" -eq 1 ]]; then
 fi
 
 if [[ "${TESTING}" -eq 1 ]]; then
-    S3_TARGET="s3+https://s3.kde.org/ci-build-artifacts/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-${CI_PROJECT_PATH}}/p/$CI_JOB_ID"
+    S3_TARGET="s3+https://s3.kde.org/ci-build-artifacts/${CI_MERGE_REQUEST_SOURCE_PROJECT_PATH:-${CI_PROJECT_PATH}}/j/$CI_JOB_ID"
 fi
 
 go -C ./token-redeemer/ run .
