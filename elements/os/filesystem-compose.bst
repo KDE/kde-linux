@@ -8,6 +8,7 @@ build-depends:
 - os/run0-sudo-shim.bst
 - os/etc-mstack.bst
 - os/kde-linux-sysupdated.bst
+- os/flatpak-installer.bst
 - kde-linux-packages.bst:kde-buildstream.bst:os/deps.bst
 - os/initial-scripts.bst
 - os/os-release.bst
