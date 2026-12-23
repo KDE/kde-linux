@@ -115,6 +115,7 @@ artifact.keep = 1
 
 # Harness for downstream unit testing of apps.
 [unit.harness]
+artifact.url = "https://s3.kde.org/kde-linux-qa"
 artifact.pull = "install-system"
 artifact.version = "latest"
 pre = [
