@@ -1,0 +1,68 @@
+# Latvian translation for kde-linux.
+# This file is distributed under the same license as the kde-linux package.
+# Rihards Priedītis <rprieditis@gmail.com>, 2026.
+msgid ""
+msgstr ""
+"Project-Id-Version: kde-linux\n"
+"Report-Msgid-Bugs-To: https://bugs.kde.org\n"
+"POT-Creation-Date: 2026-10-17 10:43+0000\n"
+"PO-Revision-Date: 2026-12-20 12:40+0200\n"
+"Last-Translator: Rihards Priedītis <rprieditis@gmail.com>\n"
+"Language-Team: Latvian <kde-i18n-doc@kde.org>\n"
+"Language: lv\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n != 0 ? 1 : "
+"2);\n"
+"X-Generator: Poedit 3.10\n"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:82
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” tool.\n"
+"\n"
+"Instead, try using “{}”."
+msgstr ""
+"„KDE Linux“ neiekļauj rīku „{}“.\n"
+"\n"
+"Tā vietā mēģiniet izmantot „{}“."
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:84
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” package manager.\n"
+"\n"
+"Graphical software is available using the Discover app center. To learn how "
+"to install software that’s not available in Discover, see {}"
+msgstr ""
+"„KDE Linux“ neiekļauj pakotņu pārvaldnieku „{}“.\n"
+"\n"
+"Grafiskā programmatūra ir pieejama lietotņu centrā „Discover“. Lai uzzinātu, "
+"kā instalēt programmatūru, kas nav pieejama „Discover“, skatiet {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:86
+#, python-brace-format
+msgid ""
+"KDE Linux does not pre-install the “{}” package manager, but it can be added "
+"manually.\n"
+"\n"
+"To do so, follow the instructions at {}"
+msgstr ""
+"„KDE Linux“ nav iepriekš instalēts pakotņu pārvaldnieks „{}“, taču to var "
+"pievienot pašrocīgi.\n"
+"\n"
+"Lai to izdarītu, sekojiet norādījumiem šeit: {}"
+
+#: mkosi.extra/usr/lib/command-not-found-handler.py:102
+#, python-brace-format
+msgid ""
+"KDE Linux does not include the “{}” command.\n"
+"\n"
+"If you know it exists, and it’s important for your workflow, learn about "
+"options for getting it at {}"
+msgstr ""
+"„KDE Linux“ neiekļauj komandu „{}“.\n"
+"\n"
+"Ja zināt, ka tā pastāv, un tā ir svarīga jūsu darbplūsmai, uzziniet par tās "
+"iegūšanas iespējām šeit: {}"
