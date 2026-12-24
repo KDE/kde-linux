@@ -75,4 +75,4 @@ pacman --sync --refresh --refresh --noconfirm --sysupgrade \
     ukify \
     wget
 
-pip install --break-system-packages 'BuildStream>=2.7' buildstream-plugins dulwich tomlkit
+pip install --break-system-packages 'BuildStream>=2.7' buildstream-plugins dulwich tomlkit lxml PyYAML paramiko requests s3fs
