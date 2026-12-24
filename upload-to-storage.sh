@@ -101,7 +101,7 @@ if [[ "${STAGING}" -eq 1 ]]; then
 fi
 
 echo "VARIANT=${KDE_LINUX_EDITION}" >> build.env
-echo "CHANNEL_URL=https://download.linux.kde.org/${KDE_LINUX_EDITION}/" >> build.env # For upgrade test flows
+echo "CHANNEL_URL=https://kde-linux-images.s3.kde.org/${KDE_LINUX_EDITION}/" >> build.env # For upgrade test flows
 
 echo "SYSUPDATE_PUBKEY_B64=$SYSUPDATE_PUBKEY_B64" >> build.env
 echo "UPSTREAM_CI_PIPELINE_URL=$CI_PIPELINE_URL" >> build.env
