@@ -4,6 +4,7 @@
 
 [Unit]
 Description=Automatically Show Bootloader on Boot - Hidden on Blessed Boot
+ConditionKernelCommandLine=!kde-linux.live=1
 DefaultDependencies=no
 After=local-fs.target
 Before=sysinit.target shutdown.target
