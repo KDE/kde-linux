@@ -1,20 +1,28 @@
 # SPDX-License-Identifier: GPL-2.0-only OR GPL-3.0-only OR LicenseRef-KDE-Accepted-GPL
 # SPDX-FileCopyrightText: 2025 Thomas Duckworth <tduck@filotimoproject.org>
+# SPDX-FileCopyrightText: 2026 Philip Grant <pg_kde_invent@runbox.com>
 
 [Unit]
 Description=Automatically Show Bootloader on Boot - Hidden on Blessed Boot
 DefaultDependencies=no
 After=local-fs.target
 Before=sysinit.target shutdown.target
+Conflicts=shutdown.target
 
 [Service]
 Type=oneshot
 RemainAfterExit=yes
-# If the system either is not blessed or is forcibly shut down for some reason,
-# the boot menu timeout is reset to default, and the menu is shown.
-# This shows the bootloader on startup, for it to then be hidden once
-# kde-linux-bless-boot.service blesses the system.
+
+# At startup, reset the boot menu timeout to default, so that if the system shuts
+# down abnormally, or blessing (by kde-linux-bless-boot.service) fails, 
+# the menu will be shown next time
 ExecStart=/usr/lib/auto-hide-bootloader show
+
+# If the boot was blessed and the user shuts the system down normally,
+# the bootloader is hidden, because the current image should work.
+# `/usr/lib/auto-hide-bootloader hide` contains logic to avoid hiding the
+# menu if (a) blessing failed or (b) more than one OS is installed.
+ExecStopPost=/usr/lib/auto-hide-bootloader hide
 
 [Install]
 WantedBy=sysinit.target

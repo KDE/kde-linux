@@ -3,7 +3,7 @@
 # SPDX-FileCopyrightText: 2025 Thomas Duckworth <tduck@filotimoproject.org>
 
 [Unit]
-Description=Mark the Current Boot Loader Entry as Good and Hide Bootloader
+Description=Mark the Current Boot Loader Entry as Good
 Conflicts=shutdown.target
 Before=shutdown.target
 
@@ -11,7 +11,3 @@ Before=shutdown.target
 Type=oneshot
 RemainAfterExit=yes
 ExecStart=/usr/lib/systemd/systemd-bless-boot good
-# If the boot was blessed and the user shuts the system down normally,
-# the bootloader is hidden, because the current image should work.
-# This is idempotent if more than one operating system is installed.
-ExecStopPost=/usr/lib/auto-hide-bootloader hide
