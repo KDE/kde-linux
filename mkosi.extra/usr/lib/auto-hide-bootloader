@@ -6,6 +6,7 @@ set -eu
 
 case "${1:-}" in
     show)
+        echo "Showing bootloader."
         /usr/bin/bootctl set-timeout ""
         ;;
     hide)
@@ -15,7 +16,10 @@ case "${1:-}" in
             exit 0
         fi
         if [ "$(systemctl show -p Result --value kde-linux-bless-boot.service 2>/dev/null || echo "failed")" = "success" ]; then
+            echo "Hiding bootloader."
             /usr/bin/bootctl set-timeout 0
+        else
+            echo "kde-linux-bless-boot.service failed, not hiding bootloader."
         fi
         ;;
     *)
