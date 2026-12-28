@@ -71,10 +71,16 @@ trigger-openqa:
   rules:
     - if: $CI_PROJECT_PATH != 'kde-linux/kde-linux'
       when: never
-    - if: $CI_MERGE_REQUEST_DRAFT == "true"
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME && ($CI_MERGE_REQUEST_DRAFT == "true" || $CI_COMMIT_BRANCH =~ /^work\//)
       when: manual
-    - if: $CI_COMMIT_BRANCH =~ /^work\//
+      variables:
+        ARTIFACT_BRANCH: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+    - if: $CI_MERGE_REQUEST_DRAFT == "true" || $CI_COMMIT_BRANCH =~ /^work\//
       when: manual
+    - if: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
+      when: on_success
+      variables:
+        ARTIFACT_BRANCH: $CI_MERGE_REQUEST_TARGET_BRANCH_NAME
     - when: on_success
   needs:
     - job: imaging
