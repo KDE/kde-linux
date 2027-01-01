@@ -66,7 +66,7 @@ zstyle ':completion:*' matcher-list 'm:{a-z}={A-Z}'
 # Completions for kde-builder
 # The folder needs to be added before `compinit`
 python_bin=/usr/bin/python3
-fpath="/usr/lib/${python_bin:A:t}/site-packages/kde_builder/resources/completions/zsh:$FPATH"
+FPATH="/usr/lib/${python_bin:A:t}/site-packages/kde_builder/resources/completions/zsh:$FPATH"
 
 
 # Turn on completions.
